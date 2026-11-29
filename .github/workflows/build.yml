@@ -27,13 +27,18 @@ env:
   UPSTREAM_REPO: jxxghp/MoviePilot
   UPSTREAM_REF: v2
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     name: Sync upstream & build
     steps:
       - name: Checkout overlay (this repo)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Resolve upstream commit
         id: up
@@ -46,7 +51,7 @@ jobs:
       # 用 cache 记录上次成功构建的上游 SHA：命中说明上游未变更 -> 跳过构建
       - name: Check already-built marker
         id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .last-built-sha
           key: built-${{ steps.up.outputs.sha }}
@@ -64,8 +69,9 @@ jobs:
 
       - name: Checkout upstream source
         if: steps.decide.outputs.build == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_REF }}
           path: upstream
@@ -85,7 +91,7 @@ jobs:
       - name: Docker meta
         if: steps.decide.outputs.build == 'true'
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ${{ secrets.DOCKER_USERNAME }}/moviepilot
           tags: |
@@ -95,22 +101,22 @@ jobs:
 
       - name: Set up QEMU
         if: steps.decide.outputs.build == 'true'
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
 
       - name: Set up Buildx
         if: steps.decide.outputs.build == 'true'
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Login to Docker Hub
         if: steps.decide.outputs.build == 'true'
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build & push
         if: steps.decide.outputs.build == 'true'
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: upstream
           file: upstream/docker/Dockerfile
@@ -130,7 +136,7 @@ jobs:
 
       - name: Save built marker
         if: steps.decide.outputs.build == 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .last-built-sha
           key: built-${{ steps.up.outputs.sha }}
