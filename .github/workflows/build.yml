@@ -51,7 +51,7 @@ jobs:
       # 用 cache 记录上次成功构建的上游 SHA：命中说明上游未变更 -> 跳过构建
       - name: Check already-built marker
         id: cache
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .last-built-sha
           key: built-${{ steps.up.outputs.sha }}
